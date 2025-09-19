@@ -1,0 +1,83 @@
+{% extends 'songs/base.html' %}
+
+{% block title %}Upload Song - Eight Songs at Once{% endblock %}
+
+{% block content %}
+<div class="upload-form">
+    <h2 style="text-align: center; margin-bottom: 30px; font-family: 'Bangers', cursive; font-size: 2rem; color: #333;">
+        Upload a New Song
+    </h2>
+
+    <form method="post" enctype="multipart/form-data" style="max-width: 500px; margin: 0 auto;">
+        {% csrf_token %}
+
+        <div style="margin-bottom: 25px;">
+            <label for="{{ form.title.id_for_label }}" style="display: block; margin-bottom: 10px; font-weight: bold; color: #333; font-size: 1.1rem;">
+                Song Title:
+            </label>
+            {{ form.title }}
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label for="{{ form.audio_file.id_for_label }}" style="display: block; margin-bottom: 10px; font-weight: bold; color: #333; font-size: 1.1rem;">
+                Audio File (MP3, WAV, OGG):
+            </label>
+            {{ form.audio_file }}
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button type="submit" class="btn" style="font-size: 1.3rem; padding: 15px 40px;">
+                🎵 Upload Song 🎵
+            </button>
+        </div>
+    </form>
+
+    <div class="back-link" style="text-align: center; margin-top: 30px;">
+        <a href="{% url 'index' %}" style="color: #667eea; text-decoration: none; font-weight: bold; font-size: 1.1rem;">
+            ← Back to Main Page
+        </a>
+    </div>
+</div>
+
+<style>
+    .upload-form input[type="text"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 3px solid #333;
+        border-radius: 10px;
+        font-family: 'Comic Neue', cursive;
+        font-size: 1rem;
+        background: #fff;
+        box-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+    }
+
+    .upload-form input[type="text"]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 3px 3px 0px rgba(102, 126, 234, 0.3);
+    }
+
+    .upload-form input[type="file"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 3px solid #333;
+        border-radius: 10px;
+        font-family: 'Comic Neue', cursive;
+        font-size: 1rem;
+        background: #fff;
+        box-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+        cursor: pointer;
+    }
+
+    .upload-form input[type="file"]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 3px 3px 0px rgba(102, 126, 234, 0.3);
+    }
+
+    .back-link a:hover {
+        color: #764ba2;
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}

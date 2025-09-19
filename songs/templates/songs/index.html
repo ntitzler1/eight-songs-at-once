@@ -1,0 +1,141 @@
+{% extends 'songs/base.html' %}
+
+{% block content %}
+<div class="song-selector">
+    <h2 style="text-align: center; margin-bottom: 30px; font-family: 'Bangers', cursive; font-size: 2rem; color: #333;">
+        Pick Your Main Song
+    </h2>
+
+    {% if songs %}
+        <div class="songs-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+            {% for song in songs %}
+                <div class="song-card" style="background: #f8f9fa; border: 3px solid #333; border-radius: 15px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 5px 5px 0px #333;"
+                     onclick="selectSong({{ song.id }}, '{{ song.title }}', '{{ song.audio_file.url }}')">
+                    <h3 style="color: #333; margin-bottom: 10px; font-weight: bold;">{{ song.title }}</h3>
+                    <p style="color: #666; font-size: 0.9rem;">Click to select</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div id="selected-song" style="display: none; text-align: center; margin: 30px 0; padding: 20px; background: #e8f5e8; border: 3px solid #4caf50; border-radius: 15px;">
+            <h3 style="color: #2e7d32; margin-bottom: 15px;">Selected: <span id="selected-title"></span></h3>
+            <button id="play-btn" class="btn" onclick="playEightSongs()" style="font-size: 1.5rem; padding: 20px 40px;">
+                🎵 PLAY 8 SONGS AT ONCE! 🎵
+            </button>
+        </div>
+
+        <div id="audio-container"></div>
+
+        <div id="playing-status" style="display: none; text-align: center; margin-top: 30px; padding: 20px; background: #fff3cd; border: 3px solid #ffc107; border-radius: 15px;">
+            <h3 style="color: #856404; margin-bottom: 15px;">🎵 NOW PLAYING 8 SONGS AT ONCE! 🎵</h3>
+            <p style="color: #856404; font-weight: bold;">It sounds like... well, you know! 😄</p>
+            <button class="btn" onclick="stopAllSongs()" style="background: linear-gradient(45deg, #dc3545, #c82333); margin-top: 15px;">
+                STOP THE MADNESS
+            </button>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 40px;">
+            <h3 style="color: #666; margin-bottom: 20px;">No songs uploaded yet!</h3>
+            <p style="color: #888; margin-bottom: 30px;">Upload some MP3 files to get started with the chaos.</p>
+        </div>
+    {% endif %}
+</div>
+
+<div class="upload-link">
+    <a href="{% url 'upload_song' %}">📁 Upload More Songs</a>
+</div>
+
+<script>
+    let selectedSongId = null;
+    let selectedSongTitle = null;
+    let selectedSongUrl = null;
+    let audioElements = [];
+
+    function selectSong(id, title, url) {
+        selectedSongId = id;
+        selectedSongTitle = title;
+        selectedSongUrl = url;
+
+        document.querySelectorAll('.song-card').forEach(card => {
+            card.style.background = '#f8f9fa';
+            card.style.transform = 'none';
+        });
+
+        event.target.closest('.song-card').style.background = '#e3f2fd';
+        event.target.closest('.song-card').style.transform = 'scale(1.05)';
+
+        document.getElementById('selected-title').textContent = title;
+        document.getElementById('selected-song').style.display = 'block';
+    }
+
+    async function playEightSongs() {
+        if (!selectedSongId) return;
+
+        try {
+            const response = await fetch(`/api/random-songs/?selected_id=${selectedSongId}`);
+            const data = await response.json();
+
+            stopAllSongs();
+
+            const audioContainer = document.getElementById('audio-container');
+            audioContainer.innerHTML = '';
+            audioElements = [];
+
+            const allSongs = [
+                {title: selectedSongTitle, url: selectedSongUrl},
+                ...data.songs
+            ];
+
+            allSongs.forEach((song, index) => {
+                const audio = document.createElement('audio');
+                audio.src = song.url;
+                audio.preload = 'auto';
+                audioContainer.appendChild(audio);
+                audioElements.push(audio);
+            });
+
+            for (let audio of audioElements) {
+                try {
+                    await audio.play();
+                } catch (e) {
+                    console.log('Auto-play blocked for one audio element');
+                }
+            }
+
+            document.getElementById('playing-status').style.display = 'block';
+            document.getElementById('selected-song').style.display = 'none';
+
+        } catch (error) {
+            console.error('Error playing songs:', error);
+            alert('Error loading songs. Please try again!');
+        }
+    }
+
+    function stopAllSongs() {
+        audioElements.forEach(audio => {
+            audio.pause();
+            audio.currentTime = 0;
+        });
+        audioElements = [];
+        document.getElementById('audio-container').innerHTML = '';
+        document.getElementById('playing-status').style.display = 'none';
+        document.getElementById('selected-song').style.display = selectedSongId ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('.song-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            if (!this.style.transform.includes('scale(1.05)')) {
+                this.style.transform = 'translate(-2px, -2px)';
+                this.style.boxShadow = '7px 7px 0px #333';
+            }
+        });
+
+        card.addEventListener('mouseleave', function() {
+            if (!this.style.transform.includes('scale(1.05)')) {
+                this.style.transform = 'none';
+                this.style.boxShadow = '5px 5px 0px #333';
+            }
+        });
+    });
+</script>
+{% endblock %}
