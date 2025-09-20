@@ -27,6 +27,12 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
+# CSRF trusted origins for Railway
+CSRF_TRUSTED_ORIGINS = [
+    'https://eight-songs-at-once-production.up.railway.app',
+    'https://*.railway.app',
+]
+
 
 # Application definition
 
